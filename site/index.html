@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chicago Crimes Lab</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b1020;
+        --panel: #121a31;
+        --text: #e7ecff;
+        --muted: #9fb0e0;
+        --accent: #7aa2ff;
+        --accent-2: #6ee7b7;
+        --border: rgba(255, 255, 255, 0.08);
+        --shadow: 0 18px 48px rgba(0, 0, 0, 0.25);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Inter", "Noto Sans SC", "PingFang SC", sans-serif;
+        background: linear-gradient(180deg, #0b1020 0%, #0f1730 100%);
+        color: var(--text);
+        line-height: 1.7;
+      }
+      .wrap {
+        width: min(1120px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 40px 0 64px;
+      }
+      .hero, .panel {
+        background: rgba(18, 26, 49, 0.88);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+      }
+      .hero {
+        padding: 32px;
+        margin-bottom: 24px;
+      }
+      h1, h2, h3 { margin: 0 0 16px; }
+      h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.08; }
+      h2 { font-size: 28px; margin-top: 0; }
+      p { margin: 0 0 12px; color: var(--muted); }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 24px;
+      }
+      .card {
+        padding: 18px;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .card strong {
+        display: block;
+        font-size: 28px;
+        color: white;
+      }
+      .section {
+        margin-top: 24px;
+        padding: 28px;
+      }
+      ul {
+        margin: 0;
+        padding-left: 22px;
+      }
+      li { margin-bottom: 10px; color: var(--muted); }
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .figure {
+        padding: 18px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .figure img {
+        width: 100%;
+        display: block;
+        border-radius: 14px;
+        background: white;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(122, 162, 255, 0.12);
+        color: #cdddff;
+        border: 1px solid rgba(122, 162, 255, 0.25);
+        margin-bottom: 14px;
+      }
+      code {
+        background: rgba(255,255,255,0.08);
+        padding: 2px 6px;
+        border-radius: 8px;
+      }
+      @media (max-width: 900px) {
+        .grid, .gallery { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="hero">
+        <div class="badge">Chicago Crime Dataset · PostgreSQL · Python · SQL</div>
+        <h1>Chicago Crimes Lab</h1>
+        <p>
+          一个围绕芝加哥犯罪数据集构建的数据库应用实践实验：完成数据导入、关系型建模、SQL
+          聚合分析、图表生成，以及可静态部署的结果展示页面。
+        </p>
+        <div class="grid">
+          <div class="card"><span>总记录数</span><strong>7,784,664</strong></div>
+          <div class="card"><span>年份范围</span><strong>2001–2023</strong></div>
+          <div class="card"><span>分析 SQL</span><strong>12 条</strong></div>
+          <div class="card"><span>图表产物</span><strong>11 张</strong></div>
+        </div>
+      </section>
+
+      <section class="panel section">
+        <h2>实验结论</h2>
+        <ul>
+          <li>总计导入 778 万余条记录，适合展示大规模数据在 PostgreSQL 中的导入与分析流程。</li>
+          <li>主类型中 <code>THEFT</code>、<code>BATTERY</code>、<code>CRIMINAL DAMAGE</code> 数量最高。</li>
+          <li>2001–2019 年案件量整体下降，2020–2021 年进一步走低。</li>
+          <li>2023 年数据明显偏低，应视为未完整年度，不宜直接和完整年份比较。</li>
+          <li>7 月、8 月最为高发，显示夏季案件更密集。</li>
+          <li>周五案件量最高，周日最低，周末前夕相对更活跃。</li>
+          <li>中午 12 点、午夜 0 点以及夜间 19–22 点附近为相对高发时段。</li>
+          <li>逮捕率最高的类型集中在 <code>PROSTITUTION</code>、<code>NARCOTICS</code>、<code>GAMBLING</code> 等。</li>
+          <li>家庭相关案件约占总量 13.83%，不算主体但比例不可忽视。</li>
+          <li>街道、住宅、公寓和人行道是最常见案发地点。</li>
+        </ul>
+      </section>
+
+      <section class="panel section">
+        <h2>代表性图表</h2>
+        <div class="gallery">
+          <figure class="figure">
+            <h3>主犯罪类型 Top 10</h3>
+            <img src="assets/02_top_primary_types.png" alt="主犯罪类型 Top 10" />
+          </figure>
+          <figure class="figure">
+            <h3>年度犯罪趋势</h3>
+            <img src="assets/03_yearly_trends.png" alt="年度犯罪趋势" />
+          </figure>
+          <figure class="figure">
+            <h3>月度犯罪趋势</h3>
+            <img src="assets/04_monthly_trends.png" alt="月度犯罪趋势" />
+          </figure>
+          <figure class="figure">
+            <h3>星期分布</h3>
+            <img src="assets/05_weekday_distribution.png" alt="星期分布" />
+          </figure>
+          <figure class="figure">
+            <h3>24 小时分布</h3>
+            <img src="assets/06_hourly_distribution.png" alt="24 小时分布" />
+          </figure>
+          <figure class="figure">
+            <h3>家庭相关案件占比</h3>
+            <img src="assets/08_domestic_share.png" alt="家庭相关案件占比" />
+          </figure>
+        </div>
+      </section>
+
+      <section class="panel section">
+        <h2>本地运行</h2>
+        <p>如果要在本地查看这个静态页面，可以直接运行：</p>
+        <p><code>python -m http.server 8000 -d site</code></p>
+        <p>然后打开 <code>http://127.0.0.1:8000</code>。</p>
+      </section>
+    </main>
+  </body>
+</html>
