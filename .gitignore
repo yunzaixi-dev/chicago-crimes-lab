@@ -1,4 +1,6 @@
 .venv/
+.uv/
+.env
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -13,6 +15,10 @@ archive.zip
 raw/
 site.pid
 *.log
+.playwright-mcp/
+home-dots-check.png
+!frontend/app/icon.svg
+frontend/tsconfig.tsbuildinfo
 
 # Local PostgreSQL or analysis outputs
 reports/*.csv
@@ -21,3 +27,11 @@ plots/*.png
 plots/*.svg
 analysis/*.md
 analysis/*.txt
+frontend/.next/
+frontend/.next-clean/
+frontend/.next-build/
+frontend/node_modules/
+cache/record-images/
+
+# Local deployment / reverse proxy files
+Caddyfile

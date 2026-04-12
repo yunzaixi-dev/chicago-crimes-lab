@@ -9,14 +9,18 @@ description = "PostgreSQL + Python lab skeleton for Chicago Crimes analysis"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+  "fastapi>=0.115",
+  "meilisearch-python-sdk>=4.8.2",
   "psycopg[binary]>=3.1",
   "matplotlib>=3.7",
+  "uvicorn>=0.30",
 ]
 
 [project.scripts]
 chicago-crimes-import = "chicago_crimes_lab.importer:main"
 chicago-crimes-export = "chicago_crimes_lab.analysis_runner:main"
 chicago-crimes-plot = "chicago_crimes_lab.plotter:main"
+chicago-crimes-api = "chicago_crimes_lab.api.app:run"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

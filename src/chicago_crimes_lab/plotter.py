@@ -31,7 +31,38 @@ def plot_csv(csv_path: Path, plots_dir: Path) -> Path | None:
             return None
         rows = list(reader)
 
-    if len(headers) < 2 or not rows:
+    if not rows:
+        return None
+
+    if len(headers) == 1 and len(rows[0]) >= 1:
+        label = headers[0].replace("_", " ").title()
+        value = _to_number(rows[0][0])
+        if not isinstance(value, (int, float)):
+            return None
+
+        plots_dir.mkdir(parents=True, exist_ok=True)
+        out_path = plots_dir / f"{csv_path.stem}.png"
+
+        plt.figure(figsize=(8, 5))
+        bars = plt.bar([label], [value], width=0.55)
+        bar = bars[0]
+        plt.ylabel(label)
+        plt.title(csv_path.stem.replace("_", " ").title())
+        plt.ticklabel_format(style="plain", axis="y")
+        plt.annotate(
+            f"{int(value):,}",
+            xy=(bar.get_x() + bar.get_width() / 2, value),
+            xytext=(0, 10),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+        )
+        plt.tight_layout()
+        plt.savefig(out_path, dpi=150)
+        plt.close()
+        return out_path
+
+    if len(headers) < 2:
         return None
 
     labels = [row[0] for row in rows[:20]]

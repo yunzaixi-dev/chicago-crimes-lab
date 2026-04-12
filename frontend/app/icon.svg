@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title>Chicago Crimes Lab</title>
+  <desc>Database course delivery icon</desc>
+  <rect width="128" height="128" rx="28" fill="#f6f5f4"/>
+  <rect x="18" y="18" width="92" height="92" rx="22" fill="#ffffff" stroke="rgba(0,0,0,0.1)"/>
+  <path d="M34 86V40h10v38h18V50h10v28h18V32h10v54H34Z" fill="#0075de"/>
+  <circle cx="94" cy="34" r="8" fill="#111111" opacity="0.88"/>
+</svg>

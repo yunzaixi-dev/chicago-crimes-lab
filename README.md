@@ -1,6 +1,6 @@
 # Chicago Crimes Lab
 
-这是一个面向 **PostgreSQL + Python** 的芝加哥犯罪数据分析实验仓库，默认围绕 `archive.zip` 中的 Chicago Crimes CSV 数据展开，可直接用于数据库应用实践作业。
+这是一个面向 **PostgreSQL + Python + Next.js** 的芝加哥犯罪数据分析实验仓库，默认围绕 `archive.zip` 中的 Chicago Crimes CSV 数据展开，可直接用于数据库应用实践作业，也作为课程交付型数据应用的工作区。
 
 ## 实验目标
 
@@ -11,16 +11,21 @@
 3. 使用不少于 10 条 SQL 进行统计分析。
 4. 使用 Python 自动导出结果并绘制柱状图、折线图、饼图。
 5. 生成实验分析摘要，便于整理提交报告。
+6. 通过本地 API 与搜索界面交付分析结果。
 
 ## 目录说明
 
-- `src/chicago_crimes_lab/`：Python 源码包
+- `src/chicago_crimes_lab/`：Python 源码包（导入、分析、图表、服务层与 API）
 - `sql/`：分析 SQL 文件（当前提供 12 个查询）
 - `scripts/`：可直接运行的脚本入口
+- `Taskfile.yml`：实验级任务编排入口
+- `docker-compose.yml` / `docker/`：本地容器化开发入口
+- `.env.example`：环境变量示例
 - `reports/`：导出的 CSV / JSON 结果
 - `plots/`：图表输出目录
 - `analysis/`：实验分析笔记、自动生成的分析摘要
 - `site/`：静态展示页，可直接用于本地 HTTP 服务或反向代理部署
+- `frontend/`：课程交付前端（Next.js + D3）
 
 ## 默认数据库连接
 
@@ -30,12 +35,141 @@
 - User: `postgres`
 - Password: `postgres`
 - Table: `chicago_crimes`
+- pgAdmin: `http://127.0.0.1:5050`
 
 等价 DSN：
 
 ```text
 postgresql://postgres:postgres@localhost:5432/app
 ```
+
+## 新电脑需要安装的开发工具
+
+如果你要在一台全新的电脑上完整跑通这个项目，建议先准备下面这些工具。
+
+### 1. Git
+
+用途：拉取仓库、更新代码、切换分支。
+
+- 推荐：安装最新版稳定版 Git
+- 验证命令：`git --version`
+
+### 2. Docker Desktop 或 Docker Engine + Docker Compose
+
+用途：启动本项目依赖的基础服务，包括：
+
+- PostgreSQL
+- pgAdmin
+- Meilisearch
+- Meilisearch UI
+- Caddy
+- 容器化运行的 API 与 Web
+
+这是本项目最重要的本地依赖之一。如果没有 Docker，你需要自己手动安装并维护数据库、搜索服务和若干辅助组件，整体会麻烦很多。
+
+- Windows / macOS：推荐 Docker Desktop
+- Linux：推荐 Docker Engine + Docker Compose Plugin
+- 验证命令：`docker --version`
+- 验证命令：`docker compose version`
+
+### 3. Node.js 和 npm
+
+用途：安装并构建 `frontend/` 下的 Next.js 前端。
+
+- 推荐：Node.js 20 LTS 或更高版本
+- npm 会随 Node.js 一起安装
+- 验证命令：`node -v`
+- 验证命令：`npm -v`
+
+### 4. Python 3.11+
+
+用途：运行数据导入、分析导出、绘图脚本，以及 Python API。
+
+- 推荐：Python 3.11 或 3.12
+- 验证命令：`python --version`
+
+### 5. uv
+
+用途：安装和管理 Python 依赖。这个仓库的标准安装方式是 `task install`，其中 Python 依赖部分走的是 `uv sync`。
+
+- 官方安装文档：`https://docs.astral.sh/uv/`
+- 验证命令：`uv --version`
+
+### 6. Task
+
+用途：执行仓库里约定好的任务命令，例如：
+
+- `task install`
+- `task db:up`
+- `task api:dev`
+- `task web:dev`
+- `task typecheck`
+- `task build`
+
+这个项目已经把常用操作都写进了 `Taskfile.yml`，所以比起手敲长命令，更推荐直接装好 `task`。
+
+- 项目地址：`https://taskfile.dev/`
+- 验证命令：`task --version`
+
+### 7. psql（可选，但强烈推荐）
+
+用途：直接连接 PostgreSQL 查表、跑 SQL、排查导入问题。
+
+它不是项目运行必需项，因为你也可以只用 pgAdmin，但如果你需要调试数据库，`psql` 会顺手很多。
+
+- 验证命令：`psql --version`
+
+### 8. 浏览器
+
+用途：访问课程前端、pgAdmin、Meilisearch UI。
+
+- 推荐：最新版 Chrome、Edge 或 Firefox
+
+## 建议安装顺序
+
+在新电脑上，推荐按下面顺序装：
+
+1. Git
+2. Docker
+3. Node.js
+4. Python
+5. uv
+6. Task
+7. psql（可选）
+
+## 安装完成后的最小自检
+
+全部装完后，可以先检查这些命令是否可用：
+
+```bash
+git --version
+docker --version
+docker compose version
+node -v
+npm -v
+python --version
+uv --version
+task --version
+```
+
+如果这些都正常，再继续项目初始化：
+
+```bash
+cp .env.example .env
+task install
+task db:up
+```
+
+如果你想一步一步确认服务是否起来了，还可以继续运行：
+
+```bash
+task api:dev
+task web:dev
+```
+
+## 一句话总结
+
+这套项目在新电脑上最核心的开发工具其实只有五类：`Git`、`Docker`、`Node.js`、`Python`、`Task`。其中 `uv` 是 Python 依赖安装的配套工具，`psql` 则是非常值得装的数据库调试工具。
 
 ## 快速开始
 
@@ -48,6 +182,12 @@ pip install -U pip
 pip install -e .
 ```
 
+或者直接使用任务编排：
+
+```bash
+task install
+```
+
 ### 2. 准备 PostgreSQL
 
 确保本机 PostgreSQL 已启动，并且存在数据库 `app`，账号密码为 `postgres / postgres`。
@@ -58,12 +198,44 @@ pip install -e .
 createdb -h localhost -p 5432 -U postgres app
 ```
 
+也可以使用本地 compose：
+
+```bash
+cp .env.example .env
+task db:up
+```
+
+如果你希望通过图形界面查看数据库，也可以同时启动 pgAdmin：
+
+```bash
+docker compose up -d postgres pgadmin
+```
+
+默认访问地址：
+
+```text
+http://127.0.0.1:5050
+```
+
+默认登录信息来自 `.env`：
+
+- Email: `CHICAGO_CRIMES_PGADMIN_EMAIL`
+- Password: `CHICAGO_CRIMES_PGADMIN_PASSWORD`
+
+在 pgAdmin 中新增服务器时可填写：
+
+- Host: `postgres`（容器内访问 compose 数据库）
+- Port: `5432`
+- Username: `postgres`
+- Password: `postgres`
+
 ### 3. 导入数据
 
 将 `archive.zip` 中的 CSV 直接导入 PostgreSQL：
 
 ```bash
 python scripts/import_data.py --archive archive.zip
+task data:import
 ```
 
 导入脚本会：
@@ -77,6 +249,7 @@ python scripts/import_data.py --archive archive.zip
 
 ```bash
 python scripts/export_results.py
+task analysis:export
 ```
 
 该脚本会遍历 `sql/` 下的查询文件，并为每个查询输出：
@@ -89,6 +262,7 @@ python scripts/export_results.py
 
 ```bash
 python scripts/make_plots.py
+task analysis:plot
 ```
 
 默认会读取 `reports/` 中的结果文件，并在 `plots/` 里生成图表。趋势类查询优先生成折线图，占比类优先生成饼图，其余默认柱状图。
@@ -145,12 +319,39 @@ python scripts/make_plots.py
 6. 可视化展示
 7. 结论总结
 
+## API 与交付层
+
+当前仓库已新增一个最小可运行的 Python API，用于向现代前端与 Meilisearch 搜索页暴露结构化结果。
+
+关键接口包括：
+
+- `GET /healthz`
+- `GET /api/v1/dataset/status`
+- `GET /api/v1/analyses`
+- `GET /api/v1/analyses/{slug}`
+- `GET /api/v1/summary`
+- `GET /api/v1/search`
+
+本地启动 API：
+
+```bash
+task api:dev
+```
+
+默认地址：
+
+```text
+http://127.0.0.1:8100
+```
+
 ## 推荐实验流程
 
 1. 先运行 `scripts/import_data.py`
 2. 再运行 `scripts/export_results.py`
 3. 最后运行 `scripts/make_plots.py`
-4. 需要补充分析时，直接在 `sql/` 里新增查询文件即可
+4. 如需同时刷新分析结果与图表，可直接运行 `task analysis:refresh`
+5. 如需对接前端或搜索页，可启动 `task api:dev`
+6. 需要补充分析时，直接在 `sql/` 里新增查询文件即可
 
 ## 本次实验实际结果摘要
 

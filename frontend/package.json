@@ -1,0 +1,25 @@
+{
+  "name": "chicago-crimes-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0 --port 3001",
+    "build": "next build",
+    "start": "mkdir -p .next-build/standalone/.next-build && rm -rf .next-build/standalone/.next-build/static && ln -s ../../static .next-build/standalone/.next-build/static && HOSTNAME=0.0.0.0 PORT=${PORT:-3001} node .next-build/standalone/server.js",
+    "start:compose": "mkdir -p .next-build/standalone/.next-build && rm -rf .next-build/standalone/.next-build/static && ln -s ../../static .next-build/standalone/.next-build/static && HOSTNAME=0.0.0.0 PORT=${PORT:-3000} node .next-build/standalone/server.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "d3": "^7.9.0",
+    "next": "^16.1.6",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3",
+    "@types/node": "^24.6.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "typescript": "^5.9.3"
+  }
+}

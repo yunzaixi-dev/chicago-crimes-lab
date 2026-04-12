@@ -1,0 +1,167 @@
+version: "3"
+
+dotenv:
+  - .env
+
+vars:
+  COURSE_TASKFILE: ../../Taskfile.yml
+  ROOT_TASKFILE: ../../../../Taskfile.yml
+  API_PORT: '{{default "8100" .CHICAGO_CRIMES_API_PORT}}'
+  WEB_PORT: '{{default "3001" .CHICAGO_CRIMES_WEB_PORT}}'
+  SEARCH_PORT: '{{default "7700" .CHICAGO_CRIMES_MEILI_PORT}}'
+  COMPOSE_FILE: docker-compose.yml
+  UV_PROJECT_ENVIRONMENT: .uv
+
+tasks:
+  default:
+    desc: 列出 Chicago Crimes 实验可用任务
+    cmds:
+      - task --list
+
+  install:
+    desc: 安装 Python 与前端依赖
+    cmds:
+      - UV_PROJECT_ENVIRONMENT={{.UV_PROJECT_ENVIRONMENT}} uv sync
+      - if [ -f frontend/package.json ]; then npm --prefix frontend install; else printf 'frontend not ready yet\n'; fi
+
+  db:up:
+    desc: 启动 Chicago Crimes 本地数据库
+    cmds:
+      - docker compose -f {{.COMPOSE_FILE}} up -d postgres pgadmin meilisearch
+
+  db:wait:
+    desc: 等待 PostgreSQL 与 Meilisearch 就绪
+    cmds:
+      - docker compose -f {{.COMPOSE_FILE}} exec -T postgres sh -c 'until pg_isready -U postgres -d app; do sleep 2; done'
+      - sh -c 'until curl -fsS "http://127.0.0.1:{{.SEARCH_PORT}}/health" >/dev/null; do sleep 2; done'
+
+  db:down:
+    desc: 停止 Chicago Crimes 本地数据库
+    cmds:
+      - docker compose -f {{.COMPOSE_FILE}} stop postgres pgadmin meilisearch
+
+  db:reset:
+    desc: 重建 Chicago Crimes 本地数据库
+    cmds:
+      - docker compose -f {{.COMPOSE_FILE}} down -v
+      - docker compose -f {{.COMPOSE_FILE}} up -d postgres pgadmin meilisearch
+
+  db:logs:
+    desc: 查看 Chicago Crimes 数据库日志
+    cmds:
+      - docker compose -f {{.COMPOSE_FILE}} logs -f postgres pgadmin meilisearch
+
+  data:import:
+    desc: 将 archive.zip 导入 PostgreSQL
+    cmds:
+      - UV_PROJECT_ENVIRONMENT={{.UV_PROJECT_ENVIRONMENT}} uv run python scripts/import_data.py
+
+  data:translate:
+    desc: 从英文原始表构建中文翻译表
+    cmds:
+      - UV_PROJECT_ENVIRONMENT={{.UV_PROJECT_ENVIRONMENT}} uv run python scripts/translate_data.py
+
+  analysis:export:
+    desc: 导出 SQL 分析结果为 CSV/JSON
+    cmds:
+      - UV_PROJECT_ENVIRONMENT={{.UV_PROJECT_ENVIRONMENT}} uv run python scripts/export_results.py
+
+  analysis:plot:
+    desc: 从分析结果生成图表
+    cmds:
+      - UV_PROJECT_ENVIRONMENT={{.UV_PROJECT_ENVIRONMENT}} uv run python scripts/make_plots.py
+
+  analysis:refresh:
+    desc: 刷新分析结果与图表
+    cmds:
+      - task: data:translate
+      - task: analysis:export
+      - task: analysis:plot
+
+  search:index:
+    desc: 重建中文记录搜索索引
+    cmds:
+      - UV_PROJECT_ENVIRONMENT={{.UV_PROJECT_ENVIRONMENT}} uv run python scripts/index_search.py
+
+  init-all-data:
+    desc: 新克隆仓库后初始化依赖、数据库、中文表、分析结果与搜索索引
+    cmds:
+      - sh -c 'if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env; fi'
+      - task: install
+      - task: db:up
+      - task: db:wait
+      - task: data:import
+      - task: analysis:refresh
+      - task: search:index
+
+  images:fetch:
+    desc: 为单条案件抓取白名单图片并写入缓存
+    cmds:
+      - UV_PROJECT_ENVIRONMENT={{.UV_PROJECT_ENVIRONMENT}} uv run python scripts/fetch_record_images.py {{.CLI_ARGS}}
+
+  analysis:refresh:with-index:
+    desc: 刷新分析结果、图表并重建搜索索引
+    cmds:
+      - task: analysis:refresh
+      - task: search:index
+
+  api:dev:
+    desc: 启动本地分析 API
+    cmds:
+      - UV_PROJECT_ENVIRONMENT={{.UV_PROJECT_ENVIRONMENT}} uv run python scripts/run_api.py
+
+  web:dev:
+    desc: 启动 Next.js 前端开发服务器
+    cmds:
+      - npm --prefix frontend run dev
+
+  site:dev:
+    desc: 启动 legacy 静态站点
+    cmds:
+      - python -m http.server 39080 -d site
+
+  dev:
+    desc: 启动开发所需基础服务说明
+    cmds:
+      - "printf 'Run in separate terminals: task db:up, task api:dev, task web:dev\\n'"
+
+  typecheck:
+    desc: 执行 Python 编译检查与前端类型检查
+    cmds:
+      - UV_PROJECT_ENVIRONMENT={{.UV_PROJECT_ENVIRONMENT}} uv run python -m compileall src scripts
+      - if [ -f frontend/package.json ]; then npm --prefix frontend run typecheck; else printf 'frontend not ready yet\n'; fi
+
+  test:
+    desc: 执行当前可用校验
+    cmds:
+      - task: typecheck
+
+  build:
+    desc: 构建前端并确保 Python 代码可编译
+    cmds:
+      - task: typecheck
+      - if [ -f frontend/package.json ]; then npm --prefix frontend run build; else printf 'frontend not ready yet\n'; fi
+
+  health:
+    desc: 输出关键健康检查 URL
+    cmds:
+      - "printf 'API: http://127.0.0.1:{{.API_PORT}}/healthz\\n'"
+      - "printf 'Web: http://127.0.0.1:{{.WEB_PORT}}\\n'"
+      - "printf 'Meilisearch: http://127.0.0.1:{{.SEARCH_PORT}}/health\\n'"
+      - "printf 'Legacy site: http://127.0.0.1:39080\\n'"
+
+  compose:up:
+    desc: 通过 compose 启动整套测试环境
+    cmds:
+      - docker compose -f {{.COMPOSE_FILE}} up
+
+  compose:reload:
+    desc: 重建并重启 compose 测试环境
+    cmds:
+      - docker compose -f {{.COMPOSE_FILE}} down
+      - docker compose -f {{.COMPOSE_FILE}} up --build
+
+  compose:down:
+    desc: 通过 compose 停止所有服务
+    cmds:
+      - docker compose -f {{.COMPOSE_FILE}} down
